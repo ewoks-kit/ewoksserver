@@ -9,7 +9,7 @@
 __pycache__/
 *.so
 /doc/reference/_generated
-/doc/spec.json
+/doc/reference/api.json
 
 # Distribution / packaging
 /build/

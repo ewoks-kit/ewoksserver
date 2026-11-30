@@ -2,6 +2,9 @@
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#project-information
 
 import importlib.metadata
+from pathlib import Path
+
+from ewoksserver.spec import save as save_openapi_spec
 
 release = importlib.metadata.version("ewoksserver")
 
@@ -18,7 +21,7 @@ extensions = [
     "sphinx.ext.autodoc",
     "sphinx.ext.autosummary",
     "sphinx.ext.viewcode",
-    "sphinxcontrib.redoc",
+    "sphinxcontrib.openapi",
     "sphinx_autodoc_typehints",
     "sphinx_design",
     "sphinx_copybutton",
@@ -35,20 +38,6 @@ autodoc_default_flags = [
     "show-inheritance",
 ]
 
-redoc = [
-    {
-        "name": "Ewoks API",
-        "page": "reference/restapi",
-        "spec": "spec.json",
-        "embed": True,
-        "opts": {
-            "required-props-first": True,
-            "expand-responses": ["200"],
-        },
-    },
-]
-
-redoc_uri = "https://cdn.redoc.ly/redoc/latest/bundles/redoc.standalone.js"
 
 copybutton_prompt_text = r">>> |\.\.\. |\$ |In \[\d*\]: | {2,5}\.\.\.: | {5,8}: "
 copybutton_prompt_is_regexp = True
@@ -82,3 +71,11 @@ html_theme_options = {
     "footer_start": ["copyright"],
     "footer_end": ["footer_end"],
 }
+
+
+def build_openapi_spec(app):
+    save_openapi_spec(["", str(Path(app.srcdir) / "reference" / "api.json")])
+
+
+def setup(app):
+    app.connect("builder-inited", build_openapi_spec)
