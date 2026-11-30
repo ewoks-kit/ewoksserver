@@ -40,6 +40,8 @@ The environment variable ``EWOKSSERVER_SETTINGS`` can be used instead:
 Authentication
 --------------
 
+For more info, see https://fastapi.tiangolo.com/tutorial/security/oauth2-jwt/
+
 Authentication is disabled by default. To enable it, define the ``AUTH`` variable in the configuration file:
 
 .. code-block:: python
@@ -51,7 +53,9 @@ Authentication is disabled by default. To enable it, define the ``AUTH`` variabl
         "users": {"alice": "<password hash>"},
     }
 
-A password hash can be created with:
+The secret key can be generated with `openssl rand -hex 32`
+
+Password hashes can be created with:
 
 .. code-block:: bash
 
