@@ -54,11 +54,10 @@ doc = [
     "ewoksserver[test]",
     "sphinx >=4.5",
     "sphinx-autodoc-typehints >=1.16",
-    "sphinxcontrib-redoc",
+    "sphinxcontrib-openapi",
     "sphinx_design",
     "pydata_sphinx_theme",
     "sphinx-copybutton",
-    "setuptools<82",                   # Issue https://github.com/sphinx-contrib/redoc/issues/53
 ]
 
 [tool.setuptools]
