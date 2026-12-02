@@ -5,3 +5,8 @@ button.copybtn {
 button.copybtn:hover {
     opacity: 1;
 }
+
+/* Let code blocks scroll inside field lists instead of widening the grid */
+dl.field-list > dd {
+    min-width: 0;
+}

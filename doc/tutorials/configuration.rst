@@ -48,18 +48,49 @@ Authentication is disabled by default. To enable it, define the ``AUTH`` variabl
         "enabled": True,
         "secret_key": "<long random string>",
         "token_expire_minutes": 30,
-        "users": {"alice": "<password hash>"},
+        "users": {"user1": "<password hash>", "user2": "<password hash 2>", ...},
     }
 
-A password hash can be created with:
+When enabled, any requests to ``ewoksserver`` must include a header ``Authorization: Bearer <token>`` to succeed.
 
-.. code-block:: bash
+Such a token can be retrieved by doing a ``POST`` request with a dict containing the ``username`` and ``password`` (example below with ``requests``):
 
-    python -c "from pwdlib import PasswordHash; print(PasswordHash.recommended().hash('<password>'))"
+.. code-block:: python
 
-Clients get a token with ``POST /api/token`` (form fields ``username`` and ``password``)
-and send it in the ``Authorization: Bearer <token>`` header.
+    import requests
 
+    response = requests.post(
+            "<server_URL>/api/token",
+            data={"username": "<username>", "password": "<password>"},
+        )
+
+Enabling authentication requires setting the following fields:
+
+:secret_key: key used to encode and decode the JWT token. It should be at least 32 bytes and can be created with
+
+    .. code-block:: bash
+
+        openssl rand -hex 32
+
+:token_expire_minutes: Time during which the JWT is valid (in minutes). After this time, the token is expired and a new one should be requested. Optional, defaults to 30 minutes.
+
+:users: Dictionary containing the users that can request tokens. Keys are usernames and values are hashes of the user passwords. Password hashes must be created with ``PasswordHash.recommended()``:
+
+    .. code-block:: python
+
+        from pwdlib import PasswordHash
+        
+        print(PasswordHash.recommended().hash('<password>'))
+
+    Or as a one-liner
+
+    .. code-block:: bash
+
+        python -c "from pwdlib import PasswordHash; print(PasswordHash.recommended().hash('<password>'))"
+
+.. seealso::
+
+    Ewoksserver authentication uses the strategy described on the `FastAPI documentation <https://fastapi.tiangolo.com/tutorial/security/oauth2-jwt/>`_.
 
 Ewoks events
 ------------
