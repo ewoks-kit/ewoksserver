@@ -131,14 +131,20 @@ def _print_ewoks_settings(ewoks_settings: config.EwoksSettings) -> None:
 
     cfg = ewoks_settings.ewoks_scheduling
     if cfg.type is EwoksSchedulingType.Local:
-        lines += ["", "EWOKS JOB SCHEDULING", "Local workflow execution"]
+        lines += ["", "EWOKS JOB SCHEDULING:", "Local workflow execution"]
     else:
         lines += [
             "",
-            "EWOKS JOB SCHEDULING",
+            "EWOKS JOB SCHEDULING:",
             f"Execution using {cfg.type} with the following config:",
             pformat(cfg.configuration),
         ]
+
+    lines += [
+        "",
+        "AUTHENTICATION:",
+        "ON" if ewoks_settings.ewoks_auth.enabled else "OFF",
+    ]
 
     lines += [
         "",
