@@ -3,10 +3,13 @@ from datetime import timedelta
 from datetime import timezone
 
 import jwt
+import pytest
+from socketio.exceptions import ConnectionRefusedError
 
 from .conftest import AUTH_PASSWORD
 from .conftest import AUTH_SECRET
 from .conftest import AUTH_USER
+from .socketio_test import SocketIOTestClient
 
 
 def test_auth_disabled_by_default(rest_client):
@@ -62,3 +65,20 @@ def test_token_wrong_signature(auth_rest_client):
         "/api/workflows", headers={"Authorization": f"Bearer {token}"}
     )
     assert response.status_code == 401
+
+
+@pytest.mark.parametrize("auth", (None, {}, {"token": "invalid"}))
+def test_socketio_refuses_connection_with_invalid_token(auth_rest_client, auth):
+    with pytest.raises(ConnectionRefusedError):
+        with SocketIOTestClient(auth=auth):
+            pass
+
+
+def test_socketio_connects_with_valid_token(auth_rest_client):
+    response = auth_rest_client.post(
+        "/api/token", data={"username": AUTH_USER, "password": AUTH_PASSWORD}
+    )
+    token = response.json()["access_token"]
+
+    with SocketIOTestClient(auth={"token": token}):
+        pass

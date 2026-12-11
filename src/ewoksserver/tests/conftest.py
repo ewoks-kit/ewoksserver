@@ -288,7 +288,7 @@ AUTH_PASSWORD = "wonderland"  # noqa: S105 - Password can be hardcoded for tests
 
 
 @pytest.fixture
-def auth_rest_client(tmp_path):
+def auth_rest_client(tmp_path, ewoks_handlers):
     """Client to the REST server with authentication enabled."""
 
     app = newserver.create_app()
@@ -299,6 +299,7 @@ def auth_rest_client(tmp_path):
             configured=True,
             resource_directory=str(tmp_path),
             ewoks_discovery=EwoksDiscoverySettings(on_start_up=False),
+            ewoks_execution=EwoksExecutionSettings(handlers=ewoks_handlers),
             ewoks_auth=EwoksAuthSettings(
                 enabled=True,
                 secret_key=AUTH_SECRET,

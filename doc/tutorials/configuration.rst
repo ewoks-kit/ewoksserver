@@ -7,7 +7,7 @@ Server configuration
   tasks, icons are stored. Equivalent to the ``--dir/-d`` command line argument.
 - ``EWOKS_EXECUTION`` (dict): Configuration of ewoks handlers. See the `Ewoks events`_ section below.
 - ``CELERY`` (dict): Configuration of Celery to allow launching workflows in ewoks workers.
-- ``AUTH`` (dict): Authentication of REST requests. See the `Authentication`_ section below.
+- ``AUTH`` (dict): Authentication of REST and Socket.IO requests. See the `Authentication`_ section below.
 
 *Example*:
 
@@ -52,6 +52,15 @@ Authentication is disabled by default. To enable it, define the ``AUTH`` variabl
     }
 
 When enabled, any requests to ``ewoksserver`` must include a header ``Authorization: Bearer <token>`` to succeed.
+
+The same token is required to connect to the Socket.IO server. Pass it in the ``auth`` option of the connection.
+The token is only checked when connecting: an open connection stays active after the token expires.
+
+.. code-block:: javascript
+
+    import { io } from "socket.io-client";
+
+    const socket = io("<server_URL>", { auth: { token: "<token>" } });
 
 Such a token can be retrieved by doing a ``POST`` request with a dict containing the ``username`` and ``password`` (example below with ``requests``):
 
