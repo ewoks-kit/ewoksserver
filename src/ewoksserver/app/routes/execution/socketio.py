@@ -7,6 +7,8 @@ from datetime import datetime
 import socketio
 from socketio.exceptions import ConnectionRefusedError
 
+from ...auth import UnauthorizedHTTPException
+from ...auth import get_current_user
 from ...config import EwoksSettings
 from . import events
 
@@ -34,9 +36,18 @@ class EwoksEventManager:
     def configure(self, ewoks_settings: EwoksSettings) -> None:
         self._ewoks_settings = ewoks_settings
 
-    async def connect(self, *_) -> None:
+    async def connect(self, sid, environ=None, auth=None) -> None:
+        if self._ewoks_settings is None:
+            raise ValueError("Configure Socket.IO before connection.")
+
         if self._ewoks_settings.without_events:
             raise ConnectionRefusedError("Socket.IO has been disabled")
+        # The client provides the token as `auth={"token": ...}`
+        token = auth.get("token") if isinstance(auth, dict) else None
+        try:
+            get_current_user(self._ewoks_settings, token)
+        except UnauthorizedHTTPException:
+            raise ConnectionRefusedError("Authentication failed")
         self._counter += 1
         await self._start()
 

@@ -5,14 +5,19 @@ from ..app.routes.execution import socketio
 
 
 class SocketIOTestClient:
-    def __init__(self):
+    def __init__(self, auth: dict | None = None):
+        self._auth = auth
         self._manager = socketio._MANAGER
         self._events = list()
         self._org_emit = self._manager._emit
 
     def __enter__(self) -> "SocketIOTestClient":
         self._manager._emit = self._emit
-        self.connect()
+        try:
+            self.connect()
+        except BaseException:
+            self._manager._emit = self._org_emit
+            raise
         return self
 
     def __exit__(self, exc_type, exc_val, exc_tb) -> None:
@@ -20,7 +25,7 @@ class SocketIOTestClient:
         self._manager._emit = self._org_emit
 
     def connect(self) -> None:
-        return _run_coroutine(self._manager.connect(None, None, None))
+        return _run_coroutine(self._manager.connect(None, None, self._auth))
 
     def disconnect(self) -> None:
         return _run_coroutine(self._manager.disconnect(None))
