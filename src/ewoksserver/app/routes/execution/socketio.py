@@ -45,9 +45,9 @@ class EwoksEventManager:
         # The client provides the token as `auth={"token": ...}`
         token = auth.get("token") if isinstance(auth, dict) else None
         try:
-            get_current_user(self._ewoks_settings, token)
-        except UnauthorizedHTTPException:
-            raise ConnectionRefusedError("Authentication failed")
+            _ = get_current_user(self._ewoks_settings, token)
+        except UnauthorizedHTTPException as exc:
+            raise ConnectionRefusedError("Authentication failed") from exc
         self._counter += 1
         await self._start()
 
