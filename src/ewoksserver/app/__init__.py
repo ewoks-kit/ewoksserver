@@ -12,6 +12,7 @@ from .routes import backend
 from .routes import execution
 from .routes import frontend
 from .routes import icons
+from .routes import status
 from .routes import tasks
 from .routes import workflows
 from .routes.auth.utils import get_current_user
@@ -30,7 +31,10 @@ def create_app() -> FastAPI:
         backend.get_routes("execution", execution.routers),
         backend.get_routes("execution", execution.app_creators, suffix="socket.io"),
     )
-    public_routes = (backend.get_routes("auth", auth.routers),)
+    public_routes = (
+        backend.get_routes("auth", auth.routers),
+        backend.get_routes("status", status.routers),
+    )
     all_routes = (*protected_routes, *public_routes)
 
     backend.assert_route_versions(

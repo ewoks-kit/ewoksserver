@@ -13,11 +13,21 @@ from .socketio_test import SocketIOTestClient
 
 
 def test_auth_disabled_by_default(rest_client):
+    response = rest_client.get("/api/status")
+    assert response.status_code == 200
+    assert response.json() == {"auth_enabled": False}
+
     assert rest_client.get("/api/workflows").status_code == 200
     response = rest_client.post(
         "/api/token", data={"username": AUTH_USER, "password": AUTH_PASSWORD}
     )
     assert response.status_code == 404
+
+
+def test_status_auth_enabled(auth_rest_client):
+    response = auth_rest_client.get("/api/status")
+    assert response.status_code == 200
+    assert response.json() == {"auth_enabled": True}
 
 
 def test_no_token(auth_rest_client):
