@@ -1,3 +1,8 @@
+"""A compatibility module for fastapi.status
+
+Can be removed once we update to fastapi>0.164.0
+"""
+
 from importlib.metadata import version
 
 from fastapi import status

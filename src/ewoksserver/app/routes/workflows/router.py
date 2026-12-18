@@ -9,7 +9,7 @@ from fastapi.responses import JSONResponse
 
 from ...backends import json_backend
 from ...config import EwoksSettingsType
-from .. import status
+from .. import fastapi_status
 from ..common import discovery
 from ..common import models as common_models
 from . import backend
@@ -27,11 +27,11 @@ v1_0_0_router = APIRouter()
     response_description="Ewoks workflow",
     status_code=200,
     responses={
-        status.HTTP_403_FORBIDDEN: {
+        fastapi_status.HTTP_403_FORBIDDEN: {
             "description": "No permission to read workflow",
             "model": common_models.ResourceIdentifierError,
         },
-        status.HTTP_404_NOT_FOUND: {
+        fastapi_status.HTTP_404_NOT_FOUND: {
             "description": "Workflow not found",
             "model": common_models.ResourceIdentifierError,
         },
@@ -58,7 +58,7 @@ def get_workflow(
                 "type": "workflow",
                 "identifier": identifier,
             },
-            status_code=status.HTTP_403_FORBIDDEN,
+            status_code=fastapi_status.HTTP_403_FORBIDDEN,
         )
     except FileNotFoundError:
         return JSONResponse(
@@ -67,7 +67,7 @@ def get_workflow(
                 "type": "workflow",
                 "identifier": identifier,
             },
-            status_code=status.HTTP_404_NOT_FOUND,
+            status_code=fastapi_status.HTTP_404_NOT_FOUND,
         )
 
 
@@ -138,15 +138,15 @@ def get_workflows(
     response_description="Ewoks workflow",
     status_code=200,
     responses={
-        status.HTTP_400_BAD_REQUEST: {
+        fastapi_status.HTTP_400_BAD_REQUEST: {
             "description": "Wrong workflow identifier",
             "model": common_models.ResourceIdentifierError,
         },
-        status.HTTP_404_NOT_FOUND: {
+        fastapi_status.HTTP_404_NOT_FOUND: {
             "description": "Workflow not found",
             "model": common_models.ResourceIdentifierError,
         },
-        status.HTTP_403_FORBIDDEN: {
+        fastapi_status.HTTP_403_FORBIDDEN: {
             "description": "No permission to edit workflow",
             "model": common_models.ResourceIdentifierError,
         },
@@ -174,7 +174,7 @@ def update_workflow(
                 "type": "workflow",
                 "identifier": identifier,
             },
-            status_code=status.HTTP_400_BAD_REQUEST,
+            status_code=fastapi_status.HTTP_400_BAD_REQUEST,
         )
 
     exists = backend.workflow_exists(
@@ -187,7 +187,7 @@ def update_workflow(
                 "type": "workflow",
                 "identifier": identifier,
             },
-            status_code=status.HTTP_404_NOT_FOUND,
+            status_code=fastapi_status.HTTP_404_NOT_FOUND,
         )
 
     try:
@@ -204,7 +204,7 @@ def update_workflow(
                 "type": "workflow",
                 "identifier": identifier,
             },
-            status_code=status.HTTP_403_FORBIDDEN,
+            status_code=fastapi_status.HTTP_403_FORBIDDEN,
         )
 
     return workflow
@@ -218,19 +218,19 @@ def update_workflow(
     response_description="Ewoks workflow",
     status_code=200,
     responses={
-        status.HTTP_400_BAD_REQUEST: {
+        fastapi_status.HTTP_400_BAD_REQUEST: {
             "description": "Workflow identifier missing",
             "model": common_models.ResourceIdentifierError,
         },
-        status.HTTP_422_UNPROCESSABLE_CONTENT: {
+        fastapi_status.HTTP_422_UNPROCESSABLE_CONTENT: {
             "description": "Workflow identifier cannot be empty",
             "model": common_models.ResourceIdentifierError,
         },
-        status.HTTP_409_CONFLICT: {
+        fastapi_status.HTTP_409_CONFLICT: {
             "description": "Workflow already exists",
             "model": common_models.ResourceIdentifierError,
         },
-        status.HTTP_403_FORBIDDEN: {
+        fastapi_status.HTTP_403_FORBIDDEN: {
             "description": "No permission to create workflow",
             "model": common_models.ResourceIdentifierError,
         },
@@ -250,7 +250,7 @@ def create_workflow(
                 "message": "Workflow identifier missing",
                 "type": "workflow",
             },
-            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            status_code=fastapi_status.HTTP_422_UNPROCESSABLE_CONTENT,
         )
 
     if ridentifier == "":
@@ -259,7 +259,7 @@ def create_workflow(
                 "message": "Workflow identifier cannot be empty",
                 "type": "workflow",
             },
-            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            status_code=fastapi_status.HTTP_422_UNPROCESSABLE_CONTENT,
         )
 
     try:
@@ -273,7 +273,7 @@ def create_workflow(
                 "type": "workflow",
                 "identifier": ridentifier,
             },
-            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            status_code=fastapi_status.HTTP_422_UNPROCESSABLE_CONTENT,
         )
     if exists:
         return JSONResponse(
@@ -282,7 +282,7 @@ def create_workflow(
                 "type": "workflow",
                 "identifier": ridentifier,
             },
-            status_code=status.HTTP_409_CONFLICT,
+            status_code=fastapi_status.HTTP_409_CONFLICT,
         )
 
     try:
@@ -299,7 +299,7 @@ def create_workflow(
                 "type": "workflow",
                 "identifier": ridentifier,
             },
-            status_code=status.HTTP_403_FORBIDDEN,
+            status_code=fastapi_status.HTTP_403_FORBIDDEN,
         )
 
     return workflow
@@ -312,12 +312,12 @@ def create_workflow(
     response_description="Deleted ewoks workflow",
     status_code=200,
     responses={
-        status.HTTP_403_FORBIDDEN: {
+        fastapi_status.HTTP_403_FORBIDDEN: {
             "description": "No permission to delete workflow, or the workflow "
             "is not managed by ewoksserver and cannot be deleted",
             "model": common_models.ResourceIdentifierError,
         },
-        status.HTTP_404_NOT_FOUND: {
+        fastapi_status.HTTP_404_NOT_FOUND: {
             "description": "Workflow not found",
             "model": common_models.ResourceIdentifierError,
         },
@@ -341,7 +341,7 @@ def delete_workflow(
                 "type": "workflow",
                 "identifier": identifier,
             },
-            status_code=status.HTTP_403_FORBIDDEN,
+            status_code=fastapi_status.HTTP_403_FORBIDDEN,
         )
 
     try:
@@ -353,7 +353,7 @@ def delete_workflow(
                 "type": "workflow",
                 "identifier": identifier,
             },
-            status_code=status.HTTP_403_FORBIDDEN,
+            status_code=fastapi_status.HTTP_403_FORBIDDEN,
         )
     except FileNotFoundError:
         return JSONResponse(
@@ -362,7 +362,7 @@ def delete_workflow(
                 "type": "workflow",
                 "identifier": identifier,
             },
-            status_code=status.HTTP_404_NOT_FOUND,
+            status_code=fastapi_status.HTTP_404_NOT_FOUND,
         )
     return {"identifier": identifier, "type": "workflow"}
 
@@ -378,7 +378,7 @@ v2_1_0_router.include_router(v1_0_0_router)
     response_description="Discovered ewoks workflow identifiers",
     status_code=200,
     responses={
-        status.HTTP_404_NOT_FOUND: {
+        fastapi_status.HTTP_404_NOT_FOUND: {
             "description": "Module not found",
             "model": common_models.ResourceError,
         },
@@ -404,7 +404,7 @@ def discover_workflows(
                 "message": str(e),
                 "type": "workflow",
             },
-            status_code=status.HTTP_404_NOT_FOUND,
+            status_code=fastapi_status.HTTP_404_NOT_FOUND,
         )
 
     backend.register_external_workflows(

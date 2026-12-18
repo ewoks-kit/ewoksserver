@@ -14,7 +14,7 @@ from fastapi.responses import JSONResponse
 from ...backends import json_backend
 from ...config import EwoksSettingsType
 from ...models import EwoksSchedulingType
-from .. import status
+from .. import fastapi_status
 from ..common import models as common_models
 from . import events
 from . import models
@@ -32,11 +32,11 @@ v1_0_0_router = APIRouter()
     response_description="Workflow execution job description",
     status_code=200,
     responses={
-        status.HTTP_403_FORBIDDEN: {
+        fastapi_status.HTTP_403_FORBIDDEN: {
             "description": "No permission to read workflow",
             "model": common_models.ResourceIdentifierError,
         },
-        status.HTTP_404_NOT_FOUND: {
+        fastapi_status.HTTP_404_NOT_FOUND: {
             "description": "Workflow not found",
             "model": common_models.ResourceIdentifierError,
         },
@@ -92,7 +92,7 @@ def execute_workflow_v1(
     response_description="Workflow execution jobs grouped per job ID",
     status_code=200,
     responses={
-        status.HTTP_503_SERVICE_UNAVAILABLE: {
+        fastapi_status.HTTP_503_SERVICE_UNAVAILABLE: {
             "description": "Server not configured for ewoks events",
             "model": common_models.ResourceIdentifierError,
         },
@@ -108,7 +108,7 @@ def execute_events_v1(
     with events.reader_context(settings) as reader:
         if reader is None:
             raise HTTPException(
-                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                status_code=fastapi_status.HTTP_503_SERVICE_UNAVAILABLE,
                 detail="Server not configured for ewoks events",
             )
         for event in reader.get_events(**filters.model_dump(exclude_none=True)):
@@ -149,11 +149,11 @@ v2_0_0_router = APIRouter()
     response_description="Workflow execution job description",
     status_code=200,
     responses={
-        status.HTTP_403_FORBIDDEN: {
+        fastapi_status.HTTP_403_FORBIDDEN: {
             "description": "No permission to read workflow",
             "model": common_models.ResourceIdentifierError,
         },
-        status.HTTP_404_NOT_FOUND: {
+        fastapi_status.HTTP_404_NOT_FOUND: {
             "description": "Workflow not found",
             "model": common_models.ResourceIdentifierError,
         },
@@ -209,7 +209,7 @@ def execute_workflow(
     response_description="Workflow execution jobs grouped per job ID",
     status_code=200,
     responses={
-        status.HTTP_503_SERVICE_UNAVAILABLE: {
+        fastapi_status.HTTP_503_SERVICE_UNAVAILABLE: {
             "description": "Server not configured for ewoks events",
             "model": common_models.ResourceIdentifierError,
         },
@@ -225,7 +225,7 @@ def execute_events_v2(
     with events.reader_context(settings) as reader:
         if reader is None:
             raise HTTPException(
-                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                status_code=fastapi_status.HTTP_503_SERVICE_UNAVAILABLE,
                 detail="Server not configured for ewoks events",
             )
         for event in reader.get_events(**filters.model_dump(exclude_none=True)):
