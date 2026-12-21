@@ -1,3 +1,5 @@
+import pytest
+
 from ..app import backend
 
 
@@ -49,3 +51,13 @@ def test_get_routes():
         ),
     }
     assert all_routes == expected
+
+
+def test_assert_route_versions():
+    from_v1 = {(1, 0, 0): None, (2, 0, 0): None, (2, 1, 0): None}
+    from_v2 = {(2, 0, 0): None, (2, 1, 0): None}
+    backend.assert_route_versions(from_v1, from_v2)
+
+    missing = {(1, 0, 0): None, (2, 1, 0): None}
+    with pytest.raises(RuntimeError):
+        backend.assert_route_versions(from_v1, from_v2, missing)

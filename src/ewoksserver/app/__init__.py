@@ -4,18 +4,17 @@ from pprint import pformat
 from fastapi import Depends
 from fastapi import FastAPI
 
-from .auth import auth_router
-from .auth import get_current_user
 from .config import get_app_settings
 from .cors import enable_cors
 from .lifespan import fastapi_lifespan
-from .routes import BACKEND_PREFIX
+from .routes import auth
 from .routes import backend
 from .routes import execution
 from .routes import frontend
 from .routes import icons
 from .routes import tasks
 from .routes import workflows
+from .routes.auth.utils import get_current_user
 
 logger = logging.getLogger(__name__)
 
@@ -24,19 +23,23 @@ def create_app() -> FastAPI:
     """Create the main API instance"""
     settings = get_app_settings()
 
-    backend.assert_route_versions(
-        tasks.routers,
-        workflows.routers,
-        icons.routers,
-        execution.routers,
-        execution.app_creators,
-    )
-    all_routes = (
+    protected_routes = (
         backend.get_routes("tasks", tasks.routers),
         backend.get_routes("workflows", workflows.routers),
         backend.get_routes("icons", icons.routers),
         backend.get_routes("execution", execution.routers),
         backend.get_routes("execution", execution.app_creators, suffix="socket.io"),
+    )
+    public_routes = (backend.get_routes("auth", auth.routers),)
+    all_routes = (*protected_routes, *public_routes)
+
+    backend.assert_route_versions(
+        auth.routers,
+        tasks.routers,
+        workflows.routers,
+        icons.routers,
+        execution.routers,
+        execution.app_creators,
     )
     version_tags = backend.extract_version_tags(all_routes)
     major, minor, patch = backend.extract_latest_version(all_routes)
@@ -77,11 +80,15 @@ def create_app() -> FastAPI:
 
     backend.add_routes(
         app,
-        all_routes,
+        protected_routes,
         no_older_versions=settings.no_older_versions,
         dependencies=[Depends(get_current_user)],
     )
-    app.include_router(auth_router, prefix=BACKEND_PREFIX)
+    backend.add_routes(
+        app,
+        public_routes,
+        no_older_versions=settings.no_older_versions,
+    )
 
     frontend.add_frontend(app)  # Needs to come last for some reason
 

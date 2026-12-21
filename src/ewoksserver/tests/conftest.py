@@ -14,13 +14,13 @@ from fastapi.testclient import TestClient
 
 from .. import app as newserver
 from ..app import config as serverconfig
-from ..app.auth import _password_hash
 from ..app.backends.binary_backend import _load_url
 from ..app.models import EwoksAuthSettings
 from ..app.models import EwoksDiscoverySettings
 from ..app.models import EwoksExecutionSettings
 from ..app.models import EwoksJobSettings
 from ..app.models import EwoksSchedulingType
+from ..app.routes.auth.utils import _password_hash
 from ..resources import DEFAULT_ROOT
 from .api_versions import api_root  # noqa F401
 from .api_versions import max_api_version  # noqa F401
