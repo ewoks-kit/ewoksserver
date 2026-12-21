@@ -7,7 +7,7 @@ from fastapi.responses import JSONResponse
 
 from ...config import EwoksSettingsType
 from ...models import EwoksSchedulingType
-from .. import status
+from .. import fastapi_status
 
 
 class WorkflowNotReadableResponse(JSONResponse):
@@ -18,7 +18,7 @@ class WorkflowNotReadableResponse(JSONResponse):
                 "type": "workflow",
                 "identifier": identifier,
             },
-            status_code=status.HTTP_403_FORBIDDEN,
+            status_code=fastapi_status.HTTP_403_FORBIDDEN,
         )
 
 
@@ -30,7 +30,7 @@ class WorkflowNotFoundResponse(JSONResponse):
                 "type": "workflow",
                 "identifier": identifier,
             },
-            status_code=status.HTTP_404_NOT_FOUND,
+            status_code=fastapi_status.HTTP_404_NOT_FOUND,
         )
 
 

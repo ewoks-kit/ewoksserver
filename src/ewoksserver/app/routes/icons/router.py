@@ -7,7 +7,7 @@ from fastapi.responses import JSONResponse
 
 from ...backends import binary_backend
 from ...config import EwoksSettingsType
-from .. import status
+from .. import fastapi_status
 from ..common import models as common_models
 from . import models
 
@@ -22,11 +22,11 @@ router = APIRouter()
     response_description="Ewoks icon",
     status_code=200,
     responses={
-        status.HTTP_403_FORBIDDEN: {
+        fastapi_status.HTTP_403_FORBIDDEN: {
             "description": "No permission to read icon",
             "model": common_models.ResourceIdentifierError,
         },
-        status.HTTP_404_NOT_FOUND: {
+        fastapi_status.HTTP_404_NOT_FOUND: {
             "description": "Icon not found",
             "model": common_models.ResourceIdentifierError,
         },
@@ -53,7 +53,7 @@ def get_icon(
                 "type": "icon",
                 "identifier": identifier,
             },
-            status_code=status.HTTP_403_FORBIDDEN,
+            status_code=fastapi_status.HTTP_403_FORBIDDEN,
         )
     except FileNotFoundError:
         return JSONResponse(
@@ -62,7 +62,7 @@ def get_icon(
                 "type": "icon",
                 "identifier": identifier,
             },
-            status_code=status.HTTP_404_NOT_FOUND,
+            status_code=fastapi_status.HTTP_404_NOT_FOUND,
         )
 
 
@@ -89,11 +89,11 @@ def get_icon_identifiers(settings: EwoksSettingsType) -> dict[str, list[str]]:
     response_description="Ewoks icon",
     status_code=200,
     responses={
-        status.HTTP_404_NOT_FOUND: {
+        fastapi_status.HTTP_404_NOT_FOUND: {
             "description": "Icon not found",
             "model": common_models.ResourceIdentifierError,
         },
-        status.HTTP_403_FORBIDDEN: {
+        fastapi_status.HTTP_403_FORBIDDEN: {
             "description": "No permission to edit icon",
             "model": common_models.ResourceIdentifierError,
         },
@@ -120,7 +120,7 @@ def update_icon(
                 "type": "icon",
                 "identifier": identifier,
             },
-            status_code=status.HTTP_404_NOT_FOUND,
+            status_code=fastapi_status.HTTP_404_NOT_FOUND,
         )
 
     try:
@@ -134,7 +134,7 @@ def update_icon(
                 "type": "icon",
                 "identifier": identifier,
             },
-            status_code=status.HTTP_403_FORBIDDEN,
+            status_code=fastapi_status.HTTP_403_FORBIDDEN,
         )
 
     return icon
@@ -148,11 +148,11 @@ def update_icon(
     response_description="Ewoks icon",
     status_code=200,
     responses={
-        status.HTTP_409_CONFLICT: {
+        fastapi_status.HTTP_409_CONFLICT: {
             "description": "Icon already exists",
             "model": common_models.ResourceIdentifierError,
         },
-        status.HTTP_403_FORBIDDEN: {
+        fastapi_status.HTTP_403_FORBIDDEN: {
             "description": "No permission to create icon",
             "model": common_models.ResourceIdentifierError,
         },
@@ -179,7 +179,7 @@ def create_icon(
                 "type": "icon",
                 "identifier": identifier,
             },
-            status_code=status.HTTP_409_CONFLICT,
+            status_code=fastapi_status.HTTP_409_CONFLICT,
         )
 
     try:
@@ -193,7 +193,7 @@ def create_icon(
                 "type": "icon",
                 "identifier": identifier,
             },
-            status_code=status.HTTP_403_FORBIDDEN,
+            status_code=fastapi_status.HTTP_403_FORBIDDEN,
         )
 
     return icon
@@ -206,11 +206,11 @@ def create_icon(
     response_description="Deleted ewoks icon identifier",
     status_code=200,
     responses={
-        status.HTTP_403_FORBIDDEN: {
+        fastapi_status.HTTP_403_FORBIDDEN: {
             "description": "No permission to read icon",
             "model": common_models.ResourceIdentifierError,
         },
-        status.HTTP_404_NOT_FOUND: {
+        fastapi_status.HTTP_404_NOT_FOUND: {
             "description": "Icon not found",
             "model": common_models.ResourceIdentifierError,
         },
@@ -237,7 +237,7 @@ def delete_icon(
                 "type": "icon",
                 "identifier": identifier,
             },
-            status_code=status.HTTP_403_FORBIDDEN,
+            status_code=fastapi_status.HTTP_403_FORBIDDEN,
         )
     except FileNotFoundError:
         return JSONResponse(
@@ -246,6 +246,6 @@ def delete_icon(
                 "type": "icon",
                 "identifier": identifier,
             },
-            status_code=status.HTTP_404_NOT_FOUND,
+            status_code=fastapi_status.HTTP_404_NOT_FOUND,
         )
     return {"identifier": identifier, "type": "icon"}

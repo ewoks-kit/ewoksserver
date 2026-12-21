@@ -27,6 +27,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Deleting an external workflow without a local shadow fails.
   - Re-discovering does not override shadows.
   - Saving python environment requirements in discovered workflows is opt-in.
+- New endpoint `POST /api/token` to retrieve a token if authentication is enabled.
+- New endpoint `GET /api/status` to retrieve the server status (tells if authentication is enabled).
 
 ## [2.1.2] - 2026-03-06
 

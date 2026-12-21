@@ -9,7 +9,7 @@ from pydantic import ValidationError
 
 from ...backends import json_backend
 from ...config import EwoksSettingsType
-from .. import status
+from .. import fastapi_status
 from ..common import discovery
 from ..common import models as common_models
 from . import models
@@ -27,11 +27,11 @@ router = APIRouter()
     response_description="Ewoks task description",
     status_code=200,
     responses={
-        status.HTTP_403_FORBIDDEN: {
+        fastapi_status.HTTP_403_FORBIDDEN: {
             "description": "No permission to read task",
             "model": common_models.ResourceIdentifierError,
         },
-        status.HTTP_404_NOT_FOUND: {
+        fastapi_status.HTTP_404_NOT_FOUND: {
             "description": "Task not found",
             "model": common_models.ResourceIdentifierError,
         },
@@ -58,7 +58,7 @@ def get_task(
                 "type": "task",
                 "identifier": identifier,
             },
-            status_code=status.HTTP_403_FORBIDDEN,
+            status_code=fastapi_status.HTTP_403_FORBIDDEN,
         )
     except FileNotFoundError:
         return JSONResponse(
@@ -67,7 +67,7 @@ def get_task(
                 "type": "task",
                 "identifier": identifier,
             },
-            status_code=status.HTTP_404_NOT_FOUND,
+            status_code=fastapi_status.HTTP_404_NOT_FOUND,
         )
 
 
@@ -115,15 +115,15 @@ def get_task_identifiers(settings: EwoksSettingsType) -> dict[str, list[str]]:
     response_description="Ewoks task description",
     status_code=200,
     responses={
-        status.HTTP_400_BAD_REQUEST: {
+        fastapi_status.HTTP_400_BAD_REQUEST: {
             "description": "Wrong task identifier",
             "model": common_models.ResourceIdentifierError,
         },
-        status.HTTP_404_NOT_FOUND: {
+        fastapi_status.HTTP_404_NOT_FOUND: {
             "description": "Task not found",
             "model": common_models.ResourceIdentifierError,
         },
-        status.HTTP_403_FORBIDDEN: {
+        fastapi_status.HTTP_403_FORBIDDEN: {
             "description": "No permission to edit task",
             "model": common_models.ResourceIdentifierError,
         },
@@ -148,7 +148,7 @@ def update_task(
                 "type": "task",
                 "identifier": identifier,
             },
-            status_code=status.HTTP_400_BAD_REQUEST,
+            status_code=fastapi_status.HTTP_400_BAD_REQUEST,
         )
 
     exists = json_backend.resource_exists(
@@ -161,7 +161,7 @@ def update_task(
                 "type": "task",
                 "identifier": identifier,
             },
-            status_code=status.HTTP_404_NOT_FOUND,
+            status_code=fastapi_status.HTTP_404_NOT_FOUND,
         )
 
     try:
@@ -175,7 +175,7 @@ def update_task(
                 "type": "task",
                 "identifier": identifier,
             },
-            status_code=status.HTTP_403_FORBIDDEN,
+            status_code=fastapi_status.HTTP_403_FORBIDDEN,
         )
 
     return task
@@ -189,15 +189,15 @@ def update_task(
     response_description="Ewoks task description",
     status_code=200,
     responses={
-        status.HTTP_422_UNPROCESSABLE_CONTENT: {
+        fastapi_status.HTTP_422_UNPROCESSABLE_CONTENT: {
             "description": "Task identifier cannot be empty",
             "model": common_models.ResourceIdentifierError,
         },
-        status.HTTP_409_CONFLICT: {
+        fastapi_status.HTTP_409_CONFLICT: {
             "description": "Task already exists",
             "model": common_models.ResourceIdentifierError,
         },
-        status.HTTP_403_FORBIDDEN: {
+        fastapi_status.HTTP_403_FORBIDDEN: {
             "description": "No permission to create task",
             "model": common_models.ResourceIdentifierError,
         },
@@ -215,7 +215,7 @@ def create_task(
                 "message": "Task identifier cannot be empty",
                 "type": "task",
             },
-            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            status_code=fastapi_status.HTTP_422_UNPROCESSABLE_CONTENT,
         )
 
     try:
@@ -229,7 +229,7 @@ def create_task(
                 "type": "task",
                 "identifier": ridentifier,
             },
-            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            status_code=fastapi_status.HTTP_422_UNPROCESSABLE_CONTENT,
         )
     if exists:
         return JSONResponse(
@@ -238,7 +238,7 @@ def create_task(
                 "type": "task",
                 "identifier": ridentifier,
             },
-            status_code=status.HTTP_409_CONFLICT,
+            status_code=fastapi_status.HTTP_409_CONFLICT,
         )
 
     try:
@@ -252,7 +252,7 @@ def create_task(
                 "type": "task",
                 "identifier": ridentifier,
             },
-            status_code=status.HTTP_403_FORBIDDEN,
+            status_code=fastapi_status.HTTP_403_FORBIDDEN,
         )
 
     return task
@@ -265,11 +265,11 @@ def create_task(
     response_description="Discovered ewoks task identifiers",
     status_code=200,
     responses={
-        status.HTTP_403_FORBIDDEN: {
+        fastapi_status.HTTP_403_FORBIDDEN: {
             "description": "No permission to create or edit task",
             "model": common_models.ResourceIdentifierError,
         },
-        status.HTTP_404_NOT_FOUND: {
+        fastapi_status.HTTP_404_NOT_FOUND: {
             "description": "Module not found",
             "model": common_models.ResourceError,
         },
@@ -293,7 +293,7 @@ def discover_tasks(
                 "message": str(e),
                 "type": "task",
             },
-            status_code=status.HTTP_404_NOT_FOUND,
+            status_code=fastapi_status.HTTP_404_NOT_FOUND,
         )
 
     for task in tasks:
@@ -309,7 +309,7 @@ def discover_tasks(
                     "type": "task",
                     "identifier": ridentifier,
                 },
-                status_code=status.HTTP_403_FORBIDDEN,
+                status_code=fastapi_status.HTTP_403_FORBIDDEN,
             )
 
     return {"identifiers": [task["task_identifier"] for task in tasks]}
@@ -322,11 +322,11 @@ def discover_tasks(
     response_description="Deleted ewoks task",
     status_code=200,
     responses={
-        status.HTTP_403_FORBIDDEN: {
+        fastapi_status.HTTP_403_FORBIDDEN: {
             "description": "No permission to read task",
             "model": common_models.ResourceIdentifierError,
         },
-        status.HTTP_404_NOT_FOUND: {
+        fastapi_status.HTTP_404_NOT_FOUND: {
             "description": "Task not found",
             "model": common_models.ResourceIdentifierError,
         },
@@ -351,7 +351,7 @@ def delete_task(
                 "type": "task",
                 "identifier": identifier,
             },
-            status_code=status.HTTP_403_FORBIDDEN,
+            status_code=fastapi_status.HTTP_403_FORBIDDEN,
         )
     except FileNotFoundError:
         return JSONResponse(
@@ -360,6 +360,6 @@ def delete_task(
                 "type": "task",
                 "identifier": identifier,
             },
-            status_code=status.HTTP_404_NOT_FOUND,
+            status_code=fastapi_status.HTTP_404_NOT_FOUND,
         )
     return {"identifier": identifier, "type": "task"}
