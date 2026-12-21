@@ -7,9 +7,9 @@ from datetime import datetime
 import socketio
 from socketio.exceptions import ConnectionRefusedError
 
-from ...auth import UnauthorizedHTTPException
-from ...auth import get_current_user
 from ...config import EwoksSettings
+from ..auth.models import UnauthorizedHTTPException
+from ..auth.utils import get_current_user
 from . import events
 
 logger = logging.getLogger(__name__)

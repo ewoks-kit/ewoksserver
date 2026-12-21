@@ -4,8 +4,6 @@ from pprint import pformat
 from fastapi import Depends
 from fastapi import FastAPI
 
-from .auth import auth_router
-from .auth import get_current_user
 from .config import get_app_settings
 from .cors import enable_cors
 from .lifespan import fastapi_lifespan
@@ -16,6 +14,8 @@ from .routes import frontend
 from .routes import icons
 from .routes import tasks
 from .routes import workflows
+from .routes.auth.router import router as auth_router
+from .routes.auth.utils import get_current_user
 
 logger = logging.getLogger(__name__)
 
