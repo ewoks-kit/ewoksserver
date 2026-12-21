@@ -12,13 +12,15 @@ from .models import UnauthorizedHTTPException
 from .utils import authenticate_user
 from .utils import create_access_token
 
-ANONYMOUS = "anonymous"
+router = APIRouter()
 
 
-router = APIRouter(tags=["authentication"])
-
-
-@router.post("/token", summary="Get an access token", response_model=Token)
+@router.post(
+    "/token",
+    summary="Get an access token",
+    response_model=Token,
+    tags=["authentication"],
+)
 def login(
     form_data: Annotated[OAuth2PasswordRequestForm, Depends()],
     settings: EwoksSettingsType,

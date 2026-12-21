@@ -13,6 +13,7 @@ from . import BACKEND_PREFIX
 AppGenerator = Callable[[], ASGIApp]
 RouterType = APIRouter | AppGenerator
 VersionTuple = tuple[int, int, int]
+RouteKey = tuple[int, int, int, int]
 
 
 @dataclass
@@ -25,7 +26,7 @@ class Route:
 
 def get_routes(
     tag: str, routers: dict[VersionTuple, RouterType], suffix: str = ""
-) -> dict[tuple[int], Route]:
+) -> dict[RouteKey, Route]:
     """Generate routes with versioned paths for all strict and major versions.
     In addition add a route with non-versioned path for the latest version."""
     routes = dict()
@@ -76,12 +77,17 @@ def get_routes(
 
 
 def assert_route_versions(*all_routes: Mapping[VersionTuple, RouterType]) -> None:
-    versions = {tuple(sorted(routes)) for routes in all_routes}
-    if len(versions) != 1:
-        raise RuntimeError("Not all routes have the same versions")
+    all_versions = sorted(set().union(*all_routes))
+    for routes in all_routes:
+        route_versions = sorted(routes)
+        expected_versions = [v for v in all_versions if v >= min(route_versions)]
+        if route_versions != expected_versions:
+            raise RuntimeError(
+                f"A version is missing from {route_versions}, it should have all versions from {min(route_versions)} (i.e. {expected_versions})"
+            )
 
 
-def extract_version_tags(all_routes: list[dict[VersionTuple, Route]]) -> set[str]:
+def extract_version_tags(all_routes: Sequence[dict[RouteKey, Route]]) -> set[str]:
     """Extract all version tags"""
     tags = set()
     for routes in all_routes:
@@ -91,14 +97,16 @@ def extract_version_tags(all_routes: list[dict[VersionTuple, Route]]) -> set[str
     return tags
 
 
-def extract_latest_version(all_routes: list[dict[VersionTuple, Route]]) -> VersionTuple:
+def extract_latest_version(
+    all_routes: Sequence[dict[RouteKey, Route]],
+) -> VersionTuple:
     """Extract the latest version"""
     return max(sorted(routes)[-1][:3] for routes in all_routes)
 
 
 def add_routes(
     app: FastAPI,
-    all_routes: list[dict[VersionTuple, Route]],
+    all_routes: Sequence[dict[RouteKey, Route]],
     no_older_versions: bool = False,
     dependencies: Sequence[Depends] | None = None,
 ) -> None:
